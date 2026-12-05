@@ -4,3 +4,4 @@
 *.fpk
 *.log
 *.raw
+!kernel/imx500.ko

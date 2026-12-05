@@ -15,8 +15,8 @@ T3 Gemstone O1 (TI AM67A), Ubuntu 22.04, çekirdek `6.12.24-ti`, CSI0 yuvası.
 
 ## Kurulum
 
-Ön koşul: `imx500` sürücüsü (`/lib/modules/$(uname -r)/extra/imx500.ko`) ve
-`/lib/firmware/imx500/` altındaki firmware dosyaları kurulu olmalı. Bu ikisi **bu depoda yoktur**.
+Ön koşul: `/lib/firmware/imx500/` altındaki firmware dosyaları kurulu olmalı (**bu depoda yoktur**).
+`kernel/imx500.ko`, `6.12.24-ti` için WSL'de derlenmiş hazır sürücüdür (GPL; kaynağı henüz depoda değil).
 
 1. x86_64 Ubuntu / WSL: `bash kernel/derle.sh` → `kernel/spi-rp2040-gpio-bridge.ko`
 2. Modülü karttaki `kernel/` klasörüne kopyala.

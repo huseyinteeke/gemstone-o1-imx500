@@ -6,10 +6,10 @@ KO=kernel/spi-rp2040-gpio-bridge.ko
 N=k3-am67a-t3-gem-o1-csi0-imx500
 [[ -f $KO ]] || { echo "HATA: $KO yok"; exit 1; }
 [[ "$(modinfo -F vermagic $KO)" == "$(uname -r) "* ]] || { echo "HATA: modul surumu uymuyor"; exit 1; }
-modinfo imx500 >/dev/null || { echo "HATA: imx500 surucusu kurulu degil"; exit 1; }
 dtc -@ -I dts -O dtb -o /tmp/$N.dtbo overlay/$N.dts
 [[ ! -f /boot/overlays/$N.dtbo || -f /boot/overlays/$N.dtbo.bak ]] || cp /boot/overlays/$N.dtbo /boot/overlays/$N.dtbo.bak
 install -D -m 644 $KO /lib/modules/$(uname -r)/extra/$(basename $KO)
+install -m 644 kernel/imx500.ko /lib/modules/$(uname -r)/extra/imx500.ko
 depmod -a
 cp /tmp/$N.dtbo /boot/overlays/
 sync
