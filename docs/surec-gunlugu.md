@@ -25,3 +25,24 @@ scp $HOME\imx500-fix\spi-rp2040-gpio-bridge.ko gemstone@<kart-ip>:imx500-fix/
 - https://github.com/t3gemstone/hardware
 - https://github.com/muozka/gemstone-o1-imx708
 - https://github.com/raspberrypi/linux/tree/rpi-6.12.y
+
+## Yeni SD kart (aynı gün)
+
+1. Eski kart çöktü. Firmware ve `.ko` PC yedeğinden PowerShell ile bulunup karta atıldı:
+   ```powershell
+   $names = 'spi-rp2040-gpio-bridge.ko','imx500_firmware.fpk','imx500_loader.fpk'
+   $found = Get-ChildItem C:\ -Recurse -File -Force -Include $names -ErrorAction SilentlyContinue
+   $pick = @($found | Sort-Object LastWriteTime -Descending | Group-Object Name | ForEach-Object { $_.Group[0] })
+   ssh gemstone@<kart-ip> "mkdir -p ~/imx500-yedek"
+   scp $pick.FullName gemstone@<kart-ip>:imx500-yedek/
+   ```
+2. `kur.sh` sonrası `Device found is imx500`; 10 kare hatasız.
+3. Edge AI, SSH kopsa da sürsün diye servis olarak kuruldu (bu kez sorunsuz):
+   ```bash
+   sudo apt-get update
+   sudo systemd-run --unit=edgeai-kur --setenv=DEBIAN_FRONTEND=noninteractive apt-get install -y -o Dpkg::Options::=--force-confold t3-gem-o1-edgeai
+   sudo journalctl -u edgeai-kur -f
+   ```
+4. `/boot/uEnv.txt` `overlays=` satırının **sonuna** `k3-am67a-t3-gem-o1-edgeai-apps.dtbo` eklendi
+   (T3 dokümanındaki örnek satırı aynen yazmak kamera overlay'ini siler).
+5. [H.264 yayını](h264-yayin.md) yazıldı ve kartta sınandı.

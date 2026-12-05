@@ -5,3 +5,4 @@
 *.log
 *.raw
 !kernel/imx500.ko
+isp-cikti/
