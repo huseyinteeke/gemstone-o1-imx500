@@ -1,0 +1,137 @@
+/dts-v1/;
+/plugin/;
+
+/* Raspberry Pi AI Camera (IMX500 + RP2040) - T3 Gemstone O1 CSI0 */
+/ {
+	fragment@0 {
+		target-path = "/chosen";
+		__overlay__ {
+			overlays {
+				k3-am67a-t3-gem-o1-csi0-imx500.kernel = "custom-imx500-rp2040";
+			};
+		};
+	};
+
+	fragment@1 {
+		target-path = "/";
+		__overlay__ {
+			/* Konnektordeki CAM_GPIO modulun beslemesini acar */
+			csi0_cam_reg: csi0-cam-regulator {
+				compatible = "regulator-fixed";
+				regulator-name = "csi0-cam";
+				pinctrl-names = "default";
+				pinctrl-0 = <&csi0_gpio_pins_default>;
+				gpio = <&mcu_gpio0 15 0>;
+				enable-active-high;
+				startup-delay-us = <300000>;
+			};
+
+			csi0_imx500_xclk: csi0-imx500-xclk {
+				compatible = "fixed-clock";
+				#clock-cells = <0>;
+				clock-frequency = <24000000>;
+			};
+
+			/* Sensor saati RP2040 GPIO21 ile acilir */
+			csi0_imx500_xclk_gated: csi0-imx500-xclk-gated {
+				compatible = "gpio-gate-clock";
+				clocks = <&csi0_imx500_xclk>;
+				#clock-cells = <0>;
+				enable-gpios = <&spi_bridge 21 0>;
+			};
+		};
+	};
+
+	fragment@2 {
+		target = <&mcu_gpio0>;
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	fragment@3 {
+		target = <&main_i2c2>;
+		__overlay__ {
+			status = "okay";
+			pinctrl-names = "default";
+			pinctrl-0 = <&main_i2c2_pins_default>;
+			clock-frequency = <400000>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			imx500: sensor@1a {
+				compatible = "sony,imx500";
+				reg = <0x1a>;
+				clocks = <&csi0_imx500_xclk_gated>;
+				clock-names = "xclk";
+				vana-supply = <&csi0_cam_reg>;
+				led-gpios = <&spi_bridge 19 0>;
+				reset-gpios = <&spi_bridge 20 0>;
+				spi = <&spi_bridgedev0>;
+
+				port {
+					csi2_cam0: endpoint {
+						remote-endpoint = <&csi2rx0_in_sensor>;
+						link-frequencies = /bits/ 64 <444000000>;
+						clock-lanes = <0>;
+						data-lanes = <1 2>;
+						clock-noncontinuous;
+					};
+				};
+			};
+
+			spi_bridge: spi@40 {
+				compatible = "raspberrypi,rp2040-gpio-bridge";
+				reg = <0x40>;
+				power-supply = <&csi0_cam_reg>;
+				gpio-controller;
+				#gpio-cells = <2>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				spi_bridgedev0: spidev@0 {
+					compatible = "sony,imx500";
+					reg = <0>;
+					spi-max-frequency = <35000000>;
+				};
+			};
+		};
+	};
+
+	fragment@4 {
+		target = <&cdns_csi2rx0>;
+		__overlay__ {
+			ports {
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				port@0 {
+					reg = <0>;
+					status = "okay";
+
+					csi2rx0_in_sensor: endpoint {
+						remote-endpoint = <&csi2_cam0>;
+						bus-type = <4>;
+						clock-lanes = <0>;
+						data-lanes = <1 2>;
+						clock-noncontinuous;
+					};
+				};
+			};
+		};
+	};
+
+	fragment@5 {
+		target = <&ti_csi2rx0>;
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	fragment@6 {
+		target = <&dphy0>;
+		__overlay__ {
+			status = "okay";
+		};
+	};
+};

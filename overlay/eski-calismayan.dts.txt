@@ -1,0 +1,98 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+    fragment@0 {
+        target-path = "/chosen";
+        __overlay__ {
+            overlays {
+                k3-am67a-t3-gem-o1-csi0-imx500.kernel = "custom-imx500";
+            };
+        };
+    };
+
+    fragment@1 {
+        target-path = "/";
+        __overlay__ {
+            csi0_imx500_xclk: csi0-imx500-xclk {
+                compatible = "fixed-clock";
+                #clock-cells = <0>;
+                clock-frequency = <24000000>;
+            };
+        };
+    };
+
+    fragment@2 {
+        target = <&mcu_gpio0>;
+        __overlay__ {
+            status = "okay";
+        };
+    };
+
+    fragment@3 {
+        target = <&main_i2c2>;
+        __overlay__ {
+            status = "okay";
+            pinctrl-names = "default";
+            pinctrl-0 = <&main_i2c2_pins_default>;
+            clock-frequency = <400000>;
+            #address-cells = <1>;
+            #size-cells = <0>;
+
+            imx500: sensor@1a {
+                compatible = "sony,imx500";
+                reg = <0x1a>;
+                clocks = <&csi0_imx500_xclk>;
+                clock-names = "xclk";
+                pinctrl-names = "default";
+                pinctrl-0 = <&csi0_gpio_pins_default>;
+			reset-gpios = <&mcu_gpio0 15 0>;
+
+                port {
+                    csi2_cam0: endpoint {
+                        remote-endpoint = <&csi2rx0_in_sensor>;
+                        link-frequencies = /bits/ 64 <444000000>;
+                        clock-lanes = <0>;
+                        data-lanes = <1 2>;
+                    };
+                };
+            };
+        };
+    };
+
+    fragment@4 {
+        target = <&cdns_csi2rx0>;
+        __overlay__ {
+            ports {
+                #address-cells = <1>;
+                #size-cells = <0>;
+
+                port@0 {
+                    reg = <0>;
+                    status = "okay";
+
+                    csi2rx0_in_sensor: endpoint {
+                        remote-endpoint = <&csi2_cam0>;
+                        bus-type = <4>;
+                        clock-lanes = <0>;
+                        data-lanes = <1 2>;
+                    };
+                };
+            };
+        };
+    };
+
+    fragment@5 {
+        target = <&ti_csi2rx0>;
+        __overlay__ {
+            status = "okay";
+        };
+    };
+
+    fragment@6 {
+        target = <&dphy0>;
+        __overlay__ {
+            status = "okay";
+        };
+    };
+};
