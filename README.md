@@ -39,6 +39,7 @@ BIND=<kartın-ethernet-IP'si> python3 -I araclar/canli.py   # http://<IP>:8000
 - [Kamera neden çalışmıyordu, nasıl bulundu](docs/ariza-analizi.md)
 - [Görüntü hattı: yakalama, işleme, aktarma, çözme](docs/goruntu-hatti.md)
 - [Donanım ISP + H.264 planı ve C7x](docs/video-hatti.md)
+- [Süreç günlüğü ve kaynaklar](docs/surec-gunlugu.md)
 
 ## Kaynaklar ve lisans
 
