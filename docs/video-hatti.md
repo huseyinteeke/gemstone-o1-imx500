@@ -24,6 +24,36 @@ PC'de: `ffplay -fflags nobuffer -flags low_delay tcp://<kart-ip>:5000`
 
 PC'den Ethernet üzerinden izleme çalıştı (kullanıcı bildirimi). Ölçülmedi: gecikme, uzun süreli çalışma.
 
+## 30 fps modu (2026-12-05)
+```bash
+sudo MOD=30 bash araclar/isp-yayin.sh <kart-ip> 2600 700
+```
+| | Sonuç |
+|---|---|
+| Ham yakalama (`v4l2-ctl`) | 30,03 fps (10 fps modu aynen 10,00) |
+| Donanım ISP + H.264, 2024×1520 | 453 kare / 15 sn = 30,1 fps, 16,7 Mbit/s, `gst-launch` CPU %53 |
+
+30 fps modunda pozlama en fazla ~2630 satır; loş ortamda görüntü 10 fps moduna göre karanlık olur.
+PC'den 30 fps izleme henüz denenmedi.
+
+### Sürücüde yapılan değişiklik (`kernel/imx500/`)
+Kaynak: raspberrypi/linux `rpi-6.12.y` `imx500.c` (GPL).
+- 2×2 binned mod 2028×1520 → **2024×1520** (TI alıcısı genişliği 8'in katı istiyor; 2028 `Broken pipe` veriyordu).
+- TI çekirdeğinde olmayan iki tanım eklendi.
+- `find_cpio_data` modüllere açık değil: `lib/earlycpio.c` kopyası `imx500_find_cpio.c` olarak eklendi.
+
+Kartta derleme (`gcc`, `make`, `flex`, `bison`, `bc`, `libssl-dev`; `~/t3-linux` ≈ 2 GB):
+```bash
+K=~/t3-linux; R=$PWD
+git init -q $K && git -C $K fetch -q --depth 1 https://github.com/t3gemstone/linux.git 53c028f880c20d76b8f313e1b55a094bcfc8deec && git -C $K checkout -q FETCH_HEAD
+zcat kernel/config.gz > $K/.config; touch $K/.scmversion
+make -C $K olddefconfig && make -C $K LOCALVERSION=-ti -j4 modules_prepare
+B=$(mktemp -d); cp kernel/imx500/Makefile kernel/imx500/*.c $B/
+make -C $K LOCALVERSION=-ti KBUILD_MODPOST_WARN=1 M=$B modules
+cp $B/imx500.ko kernel/ && strip --strip-debug kernel/imx500.ko && sudo bash kur.sh
+```
+`KBUILD_MODPOST_WARN=1` eksik sembolleri gizleyebilir: yükledikten sonra `dmesg | grep 'Unknown symbol'` bak.
+
 ## Bilinen sorunlar
 - **Yeşil baskınlık:** IMX500 için DCC ayarı yok, IMX219'unki ödünç. AWB, NSF4 ve 1920×1080 DCC
   denemeleri düzeltmedi. Büyük olasılıkla IMX500'e özel ayar gerekiyor (doğrulanmadı).
@@ -45,7 +75,8 @@ PC'den Ethernet üzerinden izleme çalıştı (kullanıcı bildirimi). Ölçülm
 
 ## Sıradaki
 1. IMX500 DCC ayarı ([camera-isp-sdk](https://github.com/t3gemstone/camera-isp-sdk)'da sensör tanımı yok).
-2. Küçük çözünürlük gerekirse: ölçekleyiciye dar giriş verecek sensör modu (örn. 2024×1520) sürücüye eklenmeli.
+2. ~~2024×1520 modu~~ (yapıldı). 1080p için ölçekleyicinin 2024 genişlikte temiz olup olmadığı denenmeli.
+   50 fps civarı için dikey boşluk (`IMX500_VBLANK_MIN`) kısaltılabilir (denenmedi).
 3. Otomatik pozlama.
 
 ## C7x

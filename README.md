@@ -11,7 +11,7 @@ T3 Gemstone O1 (TI AM67A), Ubuntu 22.04, çekirdek `6.12.24-ti`, CSI0 yuvası.
 | Tarayıcıdan canlı önizleme (CPU, PNG) | Çalışıyor, yavaş (ilk karede ~2 sn işleme) |
 | Wave5 donanım H.264 ile canlı yayın (renk işleme CPU'da) | Çalışıyor, 1008×752 ~10 fps — [ayrıntı](docs/h264-yayin.md) |
 | Edge AI yığını (`t3-gem-o1-edgeai`) | Kurulu; C7x ve ana R5F çalışıyor, MCU R5F `offline` |
-| Donanım ISP + H.264 (4056×3040, 10 fps, root) | Deneysel: temiz ama renk yeşil, sabit pozlama — [ayrıntı](docs/video-hatti.md) |
+| Donanım ISP + H.264 (4056×3040 @10 veya 2024×1520 @30, root) | Deneysel: temiz ama renk yeşil, sabit pozlama — [ayrıntı](docs/video-hatti.md) |
 | IMX500 üzerinde yapay zekâ modeli | Denenmedi |
 | C7x / TIDL | Kullanılmadı |
 
@@ -19,9 +19,10 @@ T3 Gemstone O1 (TI AM67A), Ubuntu 22.04, çekirdek `6.12.24-ti`, CSI0 yuvası.
 
 Ön koşullar:
 
-- Firmware (**bu depoda yoktur**): `sudo install -D -m 644 -t /lib/firmware/imx500/ imx500_firmware.fpk imx500_loader.fpk`
+- Firmware (**bu depoda yoktur**; yalnız sensör üzerinde model çalıştırmak için gerekir, görüntü almak için gerekmez.
+  Resmî kaynak: <https://archive.raspberrypi.com/debian/pool/main/i/imx500-firmware/>): `sudo install -D -m 644 -t /lib/firmware/imx500/ imx500_firmware.fpk imx500_loader.fpk`
 - `dtc`: `sudo apt-get install device-tree-compiler`
-`kernel/imx500.ko`, `6.12.24-ti` için WSL'de derlenmiş hazır sürücüdür (GPL; kaynağı henüz depoda değil).
+`kernel/imx500.ko`, `6.12.24-ti` için derlenmiş hazır sürücüdür (GPL; kaynağı `kernel/imx500/`).
 
 1. x86_64 Ubuntu / WSL: `bash kernel/derle.sh` → `kernel/spi-rp2040-gpio-bridge.ko`
 2. Modülü karttaki `kernel/` klasörüne kopyala.
