@@ -24,8 +24,12 @@ T3 Gemstone O1 (TI AM67A), Ubuntu 22.04, çekirdek `6.12.24-ti`, CSI0 yuvası.
 - `dtc`: `sudo apt-get install device-tree-compiler`
 `kernel/imx500.ko`, `6.12.24-ti` için derlenmiş hazır sürücüdür (GPL; kaynağı `kernel/imx500/`).
 
-1. x86_64 Ubuntu / WSL: `bash kernel/derle.sh` → `kernel/spi-rp2040-gpio-bridge.ko`
-2. Modülü karttaki `kernel/` klasörüne kopyala.
+`kernel/spi-rp2040-gpio-bridge.ko` de `6.12.24-ti` için derlenmiş olarak depodadır (GPL-2.0+; kaynağı
+`kernel/spi-rp2040-gpio-bridge.c`).
+
+1. Kartta depoyu klonlayın.
+2. *Yalnız başka bir çekirdek sürümü için:* x86_64 Ubuntu / WSL'de `bash kernel/derle.sh`, çıkan
+   `spi-rp2040-gpio-bridge.ko` dosyasını karttaki `kernel/` klasörüne kopyalayın.
 3. Kartta: `sudo bash kur.sh`
 4. `/boot/uEnv.txt` içindeki `overlays=` satırında `k3-am67a-t3-gem-o1-csi0-imx500.dtbo` olmalı. `sudo reboot`.
 5. Doğrulama: `sudo dmesg | grep -iE 'imx500|rp2040'` → `Device found is imx500`
